@@ -1,4 +1,3 @@
-
 package com.codegnan.app.javaapp.dao;
 
 import java.sql.*;
@@ -6,8 +5,9 @@ import java.util.*;
 
 import com.codegnan.app.javaapp.util.DBConnection;
 
-public class StudentDao{
+public class StudentDao {
 
+    // 1. Register Student
     public void registerStudent(Scanner sc) {
 
         System.out.print("Enter Student Name: ");
@@ -22,19 +22,18 @@ public class StudentDao{
         }
 
         int[] marks = new int[6];
-        double total = 0;
+        int total = 0;
 
         for (int i = 0; i < 6; i++) {
+
             System.out.print("Enter Semester " + (i + 1) + " Percentage: ");
 
-            if (!sc.hasNextInt()) {
-                System.out.println("Enter a valid integer!");
-                sc.nextLine();
+            try {
+                marks[i] = Integer.parseInt(sc.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input! Enter an integer mark.");
                 return;
             }
-
-            marks[i] = sc.nextInt();
-            sc.nextLine();
 
             if (marks[i] < 0 || marks[i] > 100) {
                 System.out.println("Marks must be between 0 and 100!");
@@ -44,16 +43,19 @@ public class StudentDao{
             total += marks[i];
         }
 
-        double average = total / 6;
+        double average = total / 6.0;
 
         System.out.print("Enter Skills (comma separated): ");
         String skillInput = sc.nextLine();
 
-        Set<String> skills = new LinkedHashSet<>();
+        Set<String> skills = new HashSet<>();
 
         for (String skill : skillInput.split(",")) {
-            if (!skill.trim().isEmpty()) {
-                skills.add(skill.trim().toUpperCase(Locale.ROOT));
+            String formattedSkill =
+                    skill.trim().toUpperCase(Locale.ROOT);
+
+            if (!formattedSkill.isEmpty()) {
+                skills.add(formattedSkill);
             }
         }
 
@@ -61,7 +63,8 @@ public class StudentDao{
                 "INSERT INTO students(student_name, department) VALUES (?, ?)";
 
         String marksSql =
-                "INSERT INTO student_semester_marks(student_id, semester_no, percentage) VALUES (?, ?, ?)";
+                "INSERT INTO student_semester_marks " +
+                        "(student_id, semester_no, percentage) VALUES (?, ?, ?)";
 
         String skillsSql =
                 "INSERT INTO student_skills(student_id, skill_name) VALUES (?, ?)";
@@ -71,8 +74,10 @@ public class StudentDao{
             con.setAutoCommit(false);
 
             try {
+
                 int studentId;
 
+                // Insert student and get generated ID
                 try (PreparedStatement ps = con.prepareStatement(
                         studentSql, Statement.RETURN_GENERATED_KEYS)) {
 
@@ -82,12 +87,14 @@ public class StudentDao{
 
                     try (ResultSet rs = ps.getGeneratedKeys()) {
                         if (!rs.next()) {
-                            throw new SQLException("Student ID not generated!");
+                            throw new SQLException("Student ID was not generated!");
                         }
+
                         studentId = rs.getInt(1);
                     }
                 }
 
+                // Batch insert six semester marks
                 try (PreparedStatement ps = con.prepareStatement(marksSql)) {
 
                     for (int i = 0; i < 6; i++) {
@@ -100,15 +107,17 @@ public class StudentDao{
                     ps.executeBatch();
                 }
 
-                try (PreparedStatement ps = con.prepareStatement(skillsSql)) {
+                // Batch insert unique skills
+                if (!skills.isEmpty()) {
 
-                    for (String skill : skills) {
-                        ps.setInt(1, studentId);
-                        ps.setString(2, skill);
-                        ps.addBatch();
-                    }
+                    try (PreparedStatement ps = con.prepareStatement(skillsSql)) {
 
-                    if (!skills.isEmpty()) {
+                        for (String skill : skills) {
+                            ps.setInt(1, studentId);
+                            ps.setString(2, skill);
+                            ps.addBatch();
+                        }
+
                         ps.executeBatch();
                     }
                 }
@@ -117,11 +126,14 @@ public class StudentDao{
 
                 System.out.println("\nStudent Registered Successfully!");
                 System.out.println("Student ID: " + studentId);
-                System.out.println("Average Percentage: " + average);
+                System.out.printf("Average Percentage: %.2f%%%n", average);
 
             } catch (SQLException e) {
+
                 con.rollback();
+
                 System.out.println("Registration Failed: " + e.getMessage());
+
             } finally {
                 con.setAutoCommit(true);
             }
@@ -131,9 +143,12 @@ public class StudentDao{
         }
     }
 
+    // 2. View All Students with Marks and Skills
     public void viewAllStudents() {
 
-        String sql = "SELECT student_id, student_name, department FROM students";
+        String sql =
+                "SELECT student_id, student_name, department " +
+                        "FROM students ORDER BY student_id";
 
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql);
@@ -144,12 +159,17 @@ public class StudentDao{
             boolean found = false;
 
             while (rs.next()) {
+
                 found = true;
 
-                System.out.println("ID: " + rs.getInt("student_id"));
+                int studentId = rs.getInt("student_id");
+
+                System.out.println("\nStudent ID: " + studentId);
                 System.out.println("Name: " + rs.getString("student_name"));
                 System.out.println("Department: " + rs.getString("department"));
-                System.out.println("-----------------------");
+
+                displayMarksAndSkills(con, studentId);
+                System.out.println("--------------------------------");
             }
 
             if (!found) {
@@ -161,14 +181,12 @@ public class StudentDao{
         }
     }
 
+    // 3. View Student Profile
     public void viewStudentProfile(int studentId) {
 
         String sql =
-                "SELECT s.student_id, s.student_name, s.department, " +
-                        "AVG(m.percentage) AS average_percentage " +
-                        "FROM students s " +
-                        "LEFT JOIN student_semester_marks m ON s.student_id = m.student_id " +
-                        "WHERE s.student_id = ? GROUP BY s.student_id, s.student_name, s.department";
+                "SELECT student_id, student_name, department " +
+                        "FROM students WHERE student_id = ?";
 
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -178,12 +196,14 @@ public class StudentDao{
             try (ResultSet rs = ps.executeQuery()) {
 
                 if (rs.next()) {
+
                     System.out.println("\n===== STUDENT PROFILE =====");
-                    System.out.println("ID: " + rs.getInt("student_id"));
+                    System.out.println("Student ID: " + rs.getInt("student_id"));
                     System.out.println("Name: " + rs.getString("student_name"));
                     System.out.println("Department: " + rs.getString("department"));
-                    System.out.printf("Average: %.2f%%%n",
-                            rs.getDouble("average_percentage"));
+
+                    displayMarksAndSkills(con, studentId);
+
                 } else {
                     System.out.println("Student Not Found!");
                 }
@@ -192,5 +212,77 @@ public class StudentDao{
         } catch (SQLException e) {
             System.out.println("Error: " + e.getMessage());
         }
+    }
+
+    // 4. Display Semester Marks and Skills
+    private void displayMarksAndSkills(Connection con, int studentId)
+            throws SQLException {
+
+        String marksSql =
+                "SELECT semester_no, percentage " +
+                        "FROM student_semester_marks " +
+                        "WHERE student_id = ? ORDER BY semester_no";
+
+        String skillsSql =
+                "SELECT skill_name FROM student_skills " +
+                        "WHERE student_id = ? ORDER BY skill_name";
+
+        double total = 0;
+        int count = 0;
+
+        System.out.println("Semester Marks:");
+
+        try (PreparedStatement ps = con.prepareStatement(marksSql)) {
+
+            ps.setInt(1, studentId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+
+                    System.out.println(
+                            "Semester " + rs.getInt("semester_no") +
+                                    ": " + rs.getDouble("percentage") + "%"
+                    );
+
+                    total += rs.getDouble("percentage");
+                    count++;
+                }
+            }
+        }
+
+        if (count == 6) {
+            System.out.printf("Average: %.2f%%%n", total / count);
+        } else {
+            System.out.println("Warning: Expected 6 semester marks, found " + count);
+        }
+
+        System.out.print("Skills: ");
+
+        boolean hasSkills = false;
+
+        try (PreparedStatement ps = con.prepareStatement(skillsSql)) {
+
+            ps.setInt(1, studentId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+
+                    if (hasSkills) {
+                        System.out.print(", ");
+                    }
+
+                    System.out.print(rs.getString("skill_name"));
+                    hasSkills = true;
+                }
+            }
+        }
+
+        if (!hasSkills) {
+            System.out.print("No skills added");
+        }
+
+        System.out.println();
     }
 }
