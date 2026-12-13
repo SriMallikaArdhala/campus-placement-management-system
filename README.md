@@ -3,7 +3,7 @@ A console-based Campus Placement Management System developed using
 Core Java, JDBC, and MySQL. The application supports student
 registration, job management, placement applications, application-status
 updates, and placement reports.
-## Features
+# Features
 # Student
 - Register a student with name, department, six semester percentages,
   and skills.
