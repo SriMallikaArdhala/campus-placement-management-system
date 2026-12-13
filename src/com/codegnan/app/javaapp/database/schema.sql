@@ -18,7 +18,6 @@ CREATE TABLE student_semester_marks (
 
                                         FOREIGN KEY (student_id)
                                             REFERENCES students(student_id));
-
 -- 3. Student Skills Table
 CREATE TABLE student_skills (
                                 skill_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -48,8 +47,6 @@ CREATE TABLE job_applications (
                                       REFERENCES jobs(job_id),
 
                                 UNIQUE (student_id, job_id));
-
-USE cpms;
 
 -- Student details
 ALTER TABLE students
