@@ -1,5 +1,4 @@
 package com.codegnan.app.javaapp.service;
-
 import com.codegnan.app.javaapp.dao.ReportDao;
 
 public class ReportService {
