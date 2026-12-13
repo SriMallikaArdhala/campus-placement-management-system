@@ -1,13 +1,14 @@
-
 package com.codegnan.app.javaapp.service;
 
-import com.codegnan.app.javaapp.dao.ApplicationDao;
+import com.codegnan.app.javaapp.dao.ReportDao;
 
 public class ReportService {
 
-    private ApplicationDao applicationDAO = new ApplicationDao();
+    private final ReportDao reportDAO = new ReportDao();
 
     public void viewReports() {
-        applicationDAO.viewReports();
+
+        reportDAO.viewReports();
+
     }
 }
