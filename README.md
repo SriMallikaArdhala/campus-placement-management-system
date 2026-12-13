@@ -38,6 +38,7 @@ updates, and placement reports.
 - MySQL Connector/J 26.10.0
 - IntelliJ IDEA (development IDE)
 ## Project Structure
+```text
 CPMS/
 │
 ├── src/
@@ -72,6 +73,7 @@ CPMS/
 
 database/
 └── schema.sql
+ ```
 The structure above reflects the DAO/service-based implementation.
 Adjust the paths if your IntelliJ project uses a different source-root
 layout.
