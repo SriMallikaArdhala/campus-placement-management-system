@@ -38,27 +38,37 @@ updates, and placement reports.
 - MySQL Connector/J 26.10.0
 - IntelliJ IDEA (development IDE)
 ## Project Structure
-src/
-└── com/codegnan/app/cpms/
-    ├── Main.java
-    ├── entity/
-    │   ├── Student.java
-    │   ├── StudentSemesterMark.java
-    │   ├── StudentSkill.java
-    │   ├── Job.java
-    │   └── JobApplication.java
-    ├── dao/
-    │   ├── StudentDao.java
-    │   ├── JobDao.java
-    │   ├── ApplicationDao.java
-    │   └── ReportDa.java
-    ├── service/
-    │   ├── StudentService.java
-    │   ├── JobService.java
-    │   ├── ApplicationService.java
-    │   └── ReportService.java
-    └── util/
-        └── DBConnection.java
+CPMS/
+│
+├── src/
+│   └── com/
+│       └── codegnan/
+│           └── app/
+│               └── cpms/
+│                   ├── Main.java
+│                   ├── entity/
+│                   │   ├── Student.java
+│                   │   ├── StudentSemesterMark.java
+│                   │   ├── StudentSkill.java
+│                   │   ├── Job.java
+│                   │   └── JobApplication.java
+│                   ├── dao/
+│                   │   ├── StudentDAO.java
+│                   │   ├── JobDAO.java
+│                   │   ├── ApplicationDAO.java
+│                   │   └── ReportDAO.java
+│                   ├── service/
+│                   │   ├── StudentService.java
+│                   │   ├── JobService.java
+│                   │   ├── ApplicationService.java
+│                   │   └── ReportService.java
+│                   └── util/
+│                       └── DBConnection.java
+│
+├── database/
+│   └── schema.sql
+│
+└── README.md
 
 database/
 └── schema.sql
